@@ -23,6 +23,11 @@ jobs:
       - name: Check Android SDK
         run: echo "ANDROID_HOME=$ANDROID_HOME" && ls "$ANDROID_HOME/platforms"
 
+      - name: Test studio performance regressions
+        run: |
+          node tests/audio-engine.test.cjs
+          node tests/studio-render.test.cjs
+
       - name: Build player page
         run: python3 web/build.py
 
