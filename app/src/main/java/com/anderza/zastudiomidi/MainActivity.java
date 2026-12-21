@@ -22,6 +22,7 @@ import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
+import android.webkit.PermissionRequest;
 import android.webkit.WebViewClient;
 
 import java.io.File;
@@ -35,6 +36,22 @@ public class MainActivity extends Activity {
     private static final int PICK_FILES = 1;
 
     private WebView web;
+    private PermissionRequest microphone;
+
+    private void acceptMic(PermissionRequest r) {
+        r.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
+    }
+
+    @Override public void onRequestPermissionsResult(int code, String[] names, int[] results) {
+        super.onRequestPermissionsResult(code, names, results);
+        if (code == 42 && microphone != null) {
+            PermissionRequest r = microphone;
+            microphone = null;
+            if (results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) acceptMic(r);
+            else r.deny();
+        }
+    }
+
     private ValueCallback<Uri[]> pendingPick;
     private final List<Uri> picked = new ArrayList<>();      // files from the last pick, so edits can be written back
     private final List<String> pickedNames = new ArrayList<>();
@@ -53,6 +70,22 @@ public class MainActivity extends Activity {
 
         web.setWebViewClient(new WebViewClient());
         web.setWebChromeClient(new WebChromeClient() {
+            @Override public void onPermissionRequest(PermissionRequest r) {
+                if (!"file:///android_asset/index.html".equals(web.getUrl())
+                        || !"file".equals(r.getOrigin().getScheme()) || microphone != null
+                        || !java.util.Arrays.asList(r.getResources()).contains(PermissionRequest.RESOURCE_AUDIO_CAPTURE)) {
+                    r.deny();
+                } else if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+                    acceptMic(r);
+                } else {
+                    microphone = r;
+                    requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 42);
+                }
+            }
+            @Override public void onPermissionRequestCanceled(PermissionRequest r) {
+                if (r == microphone) microphone = null;
+            }
+
             // "Добавить MIDI-дорожку" opens the system file picker
             @Override
             public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
@@ -195,6 +228,64 @@ public class MainActivity extends Activity {
 
     /** Called from the page as window.AndroidBridge. */
     private class Bridge {
+        private OutputStream output;
+        private Uri pending;
+        private File legacy;
+
+        private void abortExport() {
+            try { if (output != null) output.close(); } catch (Exception ignored) {}
+            try { if (pending != null) getContentResolver().delete(pending,null,null); } catch (Exception ignored) {}
+            if (legacy != null) legacy.delete();
+            output = null; pending = null; legacy = null;
+        }
+
+        @JavascriptInterface public boolean beginFile(String name, String mime) {
+            abortExport();
+            if (name == null || !new File(name).getName().equals(name)
+                    || !name.toLowerCase(java.util.Locale.ROOT).matches(".+[.](zastudio|mid|wav)")) return false;
+            try {
+                if (Build.VERSION.SDK_INT >= 29) {
+                    ContentValues v = new ContentValues();
+                    v.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
+                    v.put(MediaStore.MediaColumns.MIME_TYPE, mime);
+                    v.put(MediaStore.MediaColumns.IS_PENDING, 1);
+                    v.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+                    pending = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+                    if (pending == null) return false;
+                    output = getContentResolver().openOutputStream(pending);
+                    if (output == null) { abortExport(); return false; }
+                } else {
+                    File dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+                    if (!dir.exists() && !dir.mkdirs()) return false;
+                    File f = new File(dir, name);
+                    if (!f.createNewFile()) return false;
+                    legacy = f;
+                    output = new FileOutputStream(f);
+                }
+                return true;
+            } catch (Exception e) { abortExport(); return false; }
+        }
+
+        @JavascriptInterface public boolean appendFile(String data) {
+            try { output.write(Base64.decode(data, Base64.DEFAULT)); return true; }
+            catch (Exception e) { abortExport(); return false; }
+        }
+
+        @JavascriptInterface public boolean endFile() {
+            try {
+                output.close();
+                if (pending != null) {
+                    ContentValues v = new ContentValues();
+                    v.put(MediaStore.MediaColumns.IS_PENDING, 0);
+                    if (getContentResolver().update(pending, v, null, null) != 1) {
+                        abortExport(); return false;
+                    }
+                }
+                pending = null; legacy = null; output = null;
+                return true;
+            } catch (Exception e) { abortExport(); return false; }
+        }
+
         @JavascriptInterface
         public void setPlaying(boolean on) {
             runOnUiThread(() -> setPlayingService(on));

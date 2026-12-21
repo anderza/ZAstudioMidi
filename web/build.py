@@ -1,8 +1,14 @@
-"""Builds app/src/main/assets/index.html from web/template.html the embedded drum samples (web/kitdata.json) and the studio instruments (web/instdata.json)."""
-import os
-here=os.path.dirname(os.path.abspath(__file__))
-s=open(os.path.join(here,'template.html'),encoding='utf-8').read().replace('/*__KITDATA__*/',open(os.path.join(here,'kitdata.json'),encoding='utf-8').read()).replace('/*__INSTDATA__*/',open(os.path.join(here,'instdata.json'),encoding='utf-8').read())
-head,body=s.split('<div class="app">',1)
-full='<!doctype html>\n<html lang="ru">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'+head.replace('<meta name="claude:viewport-fit-sides" content="cover">\n','')+'</head>\n<body>\n<div class="app">'+body+'\n</body>\n</html>\n'
-full=full.replace('.app{max-width:560px;margin:0 auto;padding-block:18px 16px;','.app{max-width:560px;margin:0 auto;padding-block:calc(18px + env(safe-area-inset-top,0px)) calc(16px + env(safe-area-inset-bottom,0px));')
-open(os.path.join(here,'..','app','src','main','assets','index.html'),'w',encoding='utf-8').write(full)
+"""Assemble the offline Studio page with the embedded sample banks and icons."""
+from pathlib import Path
+import json
+web = Path(__file__).resolve().parent
+page = (web/'studio.html').read_text()
+instruments = b''.join(p.read_bytes() for p in sorted(web.glob('instruments.part*'))).decode()
+assert {'bass_pick','gtr_dist','gtr_clean','str_ens','key_piano'} <= json.loads(instruments).keys()
+for marker, data in [('INSTDATA', instruments), ('KITDATA',(web/'kitdata.json').read_text()), ('ART',(web/'icons.b64').read_text())]:
+    token = '/*__'+marker+'__*/'
+    assert page.count(token)==1 and data
+    page = page.replace(token,data)
+dest = web.parent/'app/src/main/assets/index.html'
+dest.parent.mkdir(exist_ok=True,parents=True)
+dest.write_text(page)

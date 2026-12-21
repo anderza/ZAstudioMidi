@@ -11,8 +11,8 @@ android {
         minSdk 24
         targetSdk 34
         // every CI build gets a higher number so Android installs it as an update
-        versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger() + 100)
-        versionName('1.' + (System.getenv('GITHUB_RUN_NUMBER') ?: '0'))
+        versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger() + 142)
+        versionName('1.42')
     }
 
     // One fixed key for every build: Android only accepts an update signed with the same key as the installed app.
@@ -45,3 +45,11 @@ android {
     // the player page embeds its drum samples; keep it uncompressed-friendly and never strip it
     androidResources { noCompress 'html' }
 }
+
+tasks.register('assembleStudioPage', Exec) {
+    workingDir rootProject.projectDir
+    inputs.dir rootProject.file('web')
+    outputs.file file('src/main/assets/index.html')
+    commandLine System.getenv('PYTHON') ?: (System.getProperty('os.name').startsWith('Windows') ? 'python' : 'python3'), 'web/build.py'
+}
+tasks.named('preBuild').configure { dependsOn 'assembleStudioPage' }
