@@ -27,6 +27,7 @@ jobs:
         run: |
           node tests/audio-engine.test.cjs
           node tests/studio-render.test.cjs
+          node tests/studio-project.test.cjs
 
       - name: Build player page
         run: python3 web/build.py
@@ -45,6 +46,20 @@ jobs:
           ./gradlew --no-daemon assembleRelease
           mkdir -p out
           cp app/build/outputs/apk/release/app-release.apk out/ZAstudioMidi.apk
+
+      - name: Verify packaged Studio page
+        run: |
+          python3 - <<'PY'
+          import zipfile
+          from pathlib import Path
+          with zipfile.ZipFile('out/ZAstudioMidi.apk') as apk:
+              page=apk.read('assets/index.html')
+          assert page == Path('app/src/main/assets/index.html').read_bytes(), 'APK page differs from freshly built Studio'
+          assert b'select(lastStudio); openStudio();' in page, 'Studio is not the default screen'
+          assert b'const INST = {' in page and b'/*__INSTDATA__*/' not in page, 'Instrument data missing'
+          assert b'id="stAddTools"' in page and b'function makeStudioProject' in page
+          print('Verified actual APK Studio page and embedded instruments')
+          PY
 
       - uses: actions/upload-artifact@v4
         with:

@@ -253,6 +253,13 @@ input.fader{writing-mode:vertical-lr;direction:rtl;width:32px;height:170px;margi
 .studio{--hw:clamp(150px,40vw,230px)}
 .st-top{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;overflow-x:auto;flex:none}
 .st-top>*{flex:none}.st-sp{flex:1 1 auto}
+.st-projectbar{display:flex;gap:5px;align-items:stretch;flex:none;min-width:0}
+.st-projectbar .ed-b{white-space:nowrap;display:flex;gap:5px;align-items:center;justify-content:center;padding:7px 8px;font-size:12px}
+.st-projectbar #stProject{min-width:0;flex:1;justify-content:space-between;color:var(--brass);font-weight:700}
+#stProjectName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.st-projectbar svg{width:16px;height:16px;fill:currentColor;flex:none}
+@media(max-width:370px){.st-projectbar .ed-b{padding:6px 5px;font-size:11px}}
+
 .st-title{margin:0;font-family:var(--display);font-weight:600;font-size:17px;letter-spacing:.08em;text-transform:uppercase;color:var(--fg)}
 .st-tl{display:grid;grid-template-columns:var(--hw) minmax(0,1fr);gap:6px;align-items:center;flex:none}
 .st-tl output{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;text-align:right;padding-right:4px}
@@ -276,8 +283,8 @@ input.fader{writing-mode:vertical-lr;direction:rtl;width:32px;height:170px;margi
 .st-acts .st-r{color:#e5484d}.st-acts .st-r[aria-pressed="true"]{color:#fff;background:#e5484d;border-color:#e5484d;animation:recblink 1s steps(2,start) infinite}
 .st-lane{position:relative;background:var(--panel-2);border:1px solid var(--line);border-radius:3px;overflow:hidden;min-width:0;cursor:pointer;touch-action:pan-y;-webkit-touch-callout:none;user-select:none}
 .st-lane::after{content:"";position:absolute;top:0;bottom:0;left:var(--play-x,-100%);width:2px;background:var(--hit);pointer-events:none;transform:translateX(-1px)}
-.st-adds{display:flex;flex-direction:column;gap:6px;width:var(--hw)}
-.st-add{display:flex;align-items:center;gap:8px;background:transparent;border:1.5px dashed var(--c);color:var(--c);border-radius:3px;padding:6px 8px;font-weight:700;font-size:13px;text-align:left}
+.st-adds{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;flex:none;width:100%}
+.st-add{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:transparent;border:1.5px dashed var(--c);color:var(--c);border-radius:3px;padding:5px 1px;font-weight:700;font-size:10px;text-align:center;min-width:0;white-space:nowrap}
 .st-add svg{width:20px;height:20px;fill:currentColor;flex:none}
 .st-bot{display:grid;grid-template-columns:auto repeat(4,minmax(0,1fr));gap:5px;flex:none}
 .st-bot .ed-b{padding:7px 4px;font-size:11.5px;min-width:0;overflow:hidden;text-overflow:ellipsis}
@@ -318,7 +325,7 @@ input.fader{writing-mode:vertical-lr;direction:rtl;width:32px;height:170px;margi
   <div class="about" id="about" hidden>
     <b>Пэды</b>: нажатие играет звук. Долгое нажатие на «Бочка», «Малый», «Томы», «Крэш» или «Райд» открывает выбор звука.
     <b>Часы</b>: отсчёт 1, 2, 3 в темпе дорожки, на следующую долю трек начинает играть. Нажмите ещё раз, чтобы отменить отсчёт.
-    <b>EQ</b>: эквалайзер на весь звук. <b>Красная кнопка</b>: запись с пэдов. Если трек играет, удары записываются прямо в него поверх его нот; если стоит, получается новая дорожка. Второе нажатие сохраняет. Играются ноты ударных по стандарту General MIDI (обычно 10-й канал). Сэмплы: FluidR3 GM, лицензия MIT. Работает без интернета, в приложении играет и в фоне. Версия 35. <b>Крутилка Л/П</b>: баланс влево-вправо, двойное нажатие возвращает в центр.
+    <b>EQ</b>: эквалайзер на весь звук. <b>Красная кнопка</b>: запись с пэдов. Если трек играет, удары записываются прямо в него поверх его нот; если стоит, получается новая дорожка. Второе нажатие сохраняет. Играются ноты ударных по стандарту General MIDI (обычно 10-й канал). Сэмплы: FluidR3 GM, лицензия MIT. Работает без интернета, в приложении играет и в фоне. Версия 36. <b>Крутилка Л/П</b>: баланс влево-вправо, двойное нажатие возвращает в центр.
   </div>
 
   <section>
@@ -456,11 +463,15 @@ input.fader{writing-mode:vertical-lr;direction:rtl;width:32px;height:170px;margi
       <span class="ed-f"><output id="stInfo"></output><button class="ed-b sq" id="stBarMinus" aria-label="Убрать такт">−</button><button class="ed-b sq" id="stBarPlus" aria-label="Добавить такт">+</button></span>
       <span class="st-sp"></span>
       <button class="info" id="stInfoBtn" aria-label="Подсказки" aria-expanded="false" aria-controls="stHint">i</button>
-      <button class="ctl sm" id="stClose" aria-label="Закрыть студию"><svg viewBox="0 0 24 24"><path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12 19 17.6 17.6 19 12 13.4 6.4 19 5 17.6 10.6 12 5 6.4z"/></svg></button>
+    </div>
+    <div class="st-projectbar">
+      <button class="ed-b" id="stProject" aria-haspopup="dialog" aria-label="Выбрать проект"><span id="stProjectName">Проекты</span><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></svg></button>
+      <button class="ed-b" id="stOpenFile" aria-label="Открыть многодорожечный MIDI-файл">+ MIDI</button>
+      <button class="ed-b" id="stClose" aria-label="Открыть барабанную установку">Барабаны</button>
     </div>
     <div class="ed-hint" id="stHint" hidden>Слева инструменты, справа их MIDI-дорожки. «+ Синтезатор», «+ Бас» и другие добавляют инструмент. Нажатие на название меняет звук, долгое нажатие открывает действия (удаление). Крутилка: громкость, двойное нажатие возвращает её. M глушит, S оставляет только солирующие, R включает запись с клавиатуры. Полоса времени сверху: нажмите или ведите, чтобы перейти в любое место; ⏮ возвращает в начало. Нажатие на дорожку выбирает кусок, второе нажатие открывает редактор. Выбранный кусок можно перетащить на другой инструмент или по времени. Разрезать режет выбранную дорожку по курсору, Копировать и Вставить работают с выбранным куском (вставка по курсору). Стрелка ↶ сверху отменяет последнее действие. «+ MIDI-файл» добавляет свою дорожку: барабаны идут в барабаны, остальные партии становятся инструментами (с курсора). Долгое нажатие на инструмент: загрузить MIDI-файл прямо в эту дорожку. Двумя пальцами по дорожкам: развести вверх-вниз делает дорожки выше, свести ниже; развести вправо-влево растягивает дорожки по времени, свести сжимает. Растянутые дорожки листаются одним пальцем вбок.</div>
     <div class="st-tl"><output id="stTimeOut">0:00 / 0:00</output><div class="st-time"><canvas id="stTime"></canvas></div></div>
-    <div class="st-rows" id="stRows"></div><input type="file" id="stFile" accept=".mid,.midi,.kar,audio/midi,audio/x-midi" hidden>
+    <div class="st-rows" id="stRows"></div><div class="st-adds" id="stAddTools" aria-label="Добавить инструмент"></div><input type="file" id="stFile" accept=".mid,.midi,.kar,audio/midi,audio/x-midi" hidden>
     <div class="st-kb" id="stKb" hidden>
       <div class="kb-head"><b id="kbName"></b><span class="st-sp"></span><button class="ed-b sq" id="kbDown" aria-label="Октава ниже">−</button><output id="kbOct"></output><button class="ed-b sq" id="kbUp" aria-label="Октава выше">+</button></div>
       <div class="kb-keys" id="kbKeys"></div>
@@ -973,7 +984,19 @@ function renderEq(){
   eqSummary();
 }
 /* ---------- player ---------- */
-const tracks=[demoTrack(), ...EXAMPLES.map(makeExample), ...loadLibrary()]; let cur=0, chan=9;
+function studioDemoTrack(){
+  const t=demoTrack(), step=60/t.bpm; t.name='Демо: аранжировка'; t.studioDemo=true;
+  t.parts=[{id:'demo-bass',inst:'bass_finger',vol:.75,notes:[]},{id:'demo-piano',inst:'key_piano',vol:.75,notes:[]},{id:'demo-synth',inst:'syn_warm',vol:.6,notes:[]},{id:'demo-strings',inst:'str_ens',vol:.6,notes:[]}];
+  for(let bar=0;bar<8;bar++){
+    const root=[36,33,41,43][bar%4], at=bar*4*step, chord=[root+24,root+27+(bar%4!==1?1:0),root+31];
+    for(let beat=0;beat<4;beat++) t.parts[0].notes.push({t:at+beat*step,d:.75*step,n:root+(beat===2?7:0),v:91});
+    for(const n of chord){ t.parts[1].notes.push({t:at,d:1.75*step,n,v:80},{t:at+2*step,d:1.75*step,n,v:75}); t.parts[3].notes.push({t:at,d:3.85*step,n:n-12,v:69}); }
+    for(let j=0;j<4;j++) t.parts[2].notes.push({t:at+j*step,d:.7*step,n:chord[j%3]+12,v:67});
+  }
+  return t;
+}
+function freshDemo(t){ return t.studioDemo?studioDemoTrack():t.def?makeExample(t.def):demoTrack(); }
+const tracks=[studioDemoTrack(),demoTrack(), ...EXAMPLES.map(makeExample), ...loadLibrary()]; let cur=0, chan=9;
 let playing=false, starting=false, playToken=0, startCtx=0, startPos=0, speed=1, idx=0, timer=null, loop=false, flashes=[];
 const track = () => tracks[cur];
 const evs = () => track().events.filter(e=>e.ch===chan);   // n<0 = no sound for this key
@@ -1109,7 +1132,7 @@ function renderChannels(){
 }
 function trackNote(){
   const t=track(), msgs=[];
-  if(!list.length) msgs.push(chan===9 ? 'На 10-м канале нет нот ударных. Если барабаны записаны на другом канале, выберите его выше.' : 'На этом канале нет нот.');
+  if(!list.length && !(t.parts||[]).some(p=>p.notes.length)) msgs.push(chan===9 ? 'На 10-м канале нет нот ударных. Если барабаны записаны на другом канале, выберите его выше.' : 'На этом канале нет нот.');
   else if(t.autoChan && chan===t.chan) msgs.push('Ударные найдены на канале '+(chan+1)+'.');
   const remapped=list.filter(e=>e.raw!==e.n).length, silent=list.filter(e=>e.n<0).length;
   if(remapped) msgs.push('Нестандартных нот переведено в General MIDI: '+remapped+'.');
@@ -1138,10 +1161,10 @@ function saveLibrary(){
     parts:(t.parts||[]).map(p=>({id:p.id, inst:p.inst, vol:p.vol, mute:p.mute, solo:p.solo, cuts:p.cuts, notes:p.notes.map(m=>[+m.t.toFixed(4),+m.d.toFixed(4),m.n,m.v])}))}));
   try{ localStorage.setItem('tracks1',JSON.stringify(data)); return true; }catch(e){ return false; }
 }
-function trackFolder(t){ return t.style ? STYLE_NAME[t.style] : t.demo ? STYLE_NAME.rock : 'Мои дорожки'; }
+function trackFolder(t){ return !t.demo?'Мои дорожки':t.studioDemo?'Студия':t.style?STYLE_NAME[t.style]:STYLE_NAME.rock; }
 const openFolders = new Set();
 function renderTracks(){
-  const order = ['Мои дорожки', ...Object.values(STYLE_NAME)];
+  const order = ['Мои дорожки','Студия', ...Object.values(STYLE_NAME)];
   const idx = tracks.map((t,i)=>i).sort((a,b)=>order.indexOf(trackFolder(tracks[a]))-order.indexOf(trackFolder(tracks[b])) || a-b);
   const count={}; idx.forEach(i=>{ const g=trackFolder(tracks[i]); count[g]=(count[g]||0)+1; });
   let last='';
@@ -1153,9 +1176,9 @@ function renderTracks(){
 }
 function trackRow(t,i){
     if(t.chan===undefined){ const d=findDrumChannel(t); t.chan=d.ch; t.autoChan=d.auto; } const n=t.events.filter(e=>e.ch===t.chan && e.n>=0).length; const d=t.events.length?t.events[t.events.length-1].t:0;
-    return `<li class="track${i===cur?' sel':''}"><button class="pick" data-i="${i}"><span class="t1"></span><span class="t2">${fmt(d)} · ${t.bpm} BPM · ${n} ударов${t.dirty?' <span class="unsaved">· не сохранено</span>':''}</span></button>${t.demo?'':`<button class="rm" data-rm="${i}" aria-label="Убрать">×</button>`}</li>`;
+    return `<li class="track${i===cur?' sel':''}"><button class="pick" data-i="${i}"><span class="t1"></span><span class="t2">${fmt(d)} · ${t.bpm} BPM · ${n} ударов${t.parts?.length?' · '+t.parts.length+' инстр.':''}${t.dirty?' <span class="unsaved">· не сохранено</span>':''}</span></button>${t.demo?'':`<button class="rm" data-rm="${i}" aria-label="Убрать">×</button>`}</li>`;
 }
-function select(i){ stop(); cur=Math.max(0,Math.min(i,tracks.length-1)); trimInstCache(); $('curName').textContent=track().name; renderChannels(); renderTracks(); render(); if(typeof buildM==='function'){ buildM(); applyLevels(); renderStudio(); } }
+function select(i){ kbAllOff(); stop(); st.sel=null; st.armed=null; st.recLive=false; st.drag=null; st.oct={}; st.x0=0; st.zoom=1; if(countT) cancelCount(); cur=Math.max(0,Math.min(i,tracks.length-1)); trimInstCache(); $('curName').textContent=track().name; renderChannels(); renderTracks(); render(); if(typeof buildM==='function'){ buildM(); applyLevels(); renderStudio(); } }
 $('tracks').addEventListener('click',e=>{
   const fb=e.target.closest('[data-fold]'); if(fb){ const g=fb.dataset.fold; const was=openFolders.has(g); openFolders.clear(); if(!was) openFolders.add(g); renderTracks(); const h=$('tracks').querySelector(`[data-fold="${g}"]`); if(h) h.scrollIntoView({block:'start'}); return; }
   const rm=e.target.closest('[data-rm]'); if(rm){ const i=+rm.dataset.rm;
@@ -1168,37 +1191,41 @@ $('tracks').addEventListener('click',e=>{
 $('add').addEventListener('click',()=>{ initAudio(); $('file').click(); });
 $('add2').addEventListener('click',()=>{ initAudio(); sheet('trkSheet',false); $('file').click(); });
 let trkOpened=false;   // the first time after launch every folder starts closed
-$('trkOpen').addEventListener('click',()=>{ openFolders.clear(); if(trkOpened) openFolders.add(trackFolder(track())); trkOpened=true; renderTracks(); sheet('trkSheet',true); $('trkClose').focus(); });
+function openProjectPicker(){ openFolders.clear(); if(trkOpened||!$('studio').hidden) openFolders.add(trackFolder(track())); trkOpened=true; renderTracks(); sheet('trkSheet',true); $('trkClose').focus(); }
+$('trkOpen').addEventListener('click',openProjectPicker); $('stProject').addEventListener('click',openProjectPicker);
+$('stOpenFile').addEventListener('click',()=>{ $('file').click(); });
 // step through the ready-made tracks in the order of the folders; keeps playing if it was playing
 function stepDemo(d){
-  const order=['Мои дорожки', ...Object.values(STYLE_NAME)];
-  const list=tracks.map((t,i)=>i).filter(i=>tracks[i].demo).sort((a,b)=>order.indexOf(trackFolder(tracks[a]))-order.indexOf(trackFolder(tracks[b])) || a-b);
+  const order=['Мои дорожки','Студия', ...Object.values(STYLE_NAME)];
+  const list=tracks.map((t,i)=>i).filter(i=>tracks[i].demo&&!tracks[i].studioDemo).sort((a,b)=>order.indexOf(trackFolder(tracks[a]))-order.indexOf(trackFolder(tracks[b])) || a-b);
   if(!list.length) return;
   const at=list.indexOf(cur), next=at<0 ? (d>0?list[0]:list[list.length-1]) : list[(at+d+list.length)%list.length];
   const was=playing; select(next); if(was) play();
 }
 $('prevTrk').addEventListener('click',()=>stepDemo(-1));
 $('nextTrk').addEventListener('click',()=>stepDemo(1));
-$('trkClose').addEventListener('click',()=>{ sheet('trkSheet',false); $('trkOpen').focus(); });
+$('trkClose').addEventListener('click',()=>{ sheet('trkSheet',false); ($('studio').hidden?$('trkOpen'):$('stProject')).focus(); });
 $('newTrack').addEventListener('click',()=>{
-  tracks.push({name:'Новый бит '+tracks.length, bpm:120, chan:9, events:[], saved:false, dirty:true, bars:8});
-  sheet('trkSheet',false); select(tracks.length-1); openEditor();
+  const studioMode=!$('studio').hidden;
+  tracks.push({name:(studioMode?'Новый проект ':'Новый бит ')+tracks.length,bpm:120,chan:9,events:[],parts:[],saved:studioMode,dirty:true,bars:8});
+  sheet('trkSheet',false); select(tracks.length-1); if(studioMode){saveLibrary();}else openEditor();
 });
 $('file').addEventListener('change', async e=>{
-  let last=-1, bad=[];
+  const studioMode=!$('studio').hidden; let last=-1, bad=[];
   let fi=0;
   for(const f of e.target.files){
     // in the app, remember where the file lives on the phone so «Сохранить» can overwrite it
     let uri; try{ if(window.AndroidBridge && AndroidBridge.pickedUri) uri=AndroidBridge.pickedUri(f.name, fi)||undefined; }catch(_){} fi++;
-    try{ const m=parseMidi(await f.arrayBuffer()); tracks.push({saved:true, uri, name:f.name.replace(/\.(mid|midi|kar|rmi)$/i,''), title:m.title, events:m.events.map(e=>({...e, raw:e.n, n:gmNote(e.n), cut:HAT_OPEN[e.n]})), bpm:m.bpm, end:m.end}); last=tracks.length-1; }
+    try{ const m=parseMidi(await f.arrayBuffer()), name=f.name.replace(/\.(mid|midi|kar|rmi)$/i,'');
+      const p=makeStudioProject(m,name);
+      // A file with melodic channels is always a Studio project, even when opened from the drum screen. Never attach a write-back URI to a multitrack project: the old drum export writes only channel 10.
+      if(studioMode||p.parts.length) tracks.push(p); else tracks.push({saved:true,uri,name,title:m.title,events:m.events.map(e=>({...e,raw:e.n,n:gmNote(e.n),cut:HAT_OPEN[e.n]})),bpm:m.bpm,end:m.end});
+      last=tracks.length-1; } 
     catch(err){ bad.push(f.name); }
   }
   e.target.value=''; saveLibrary();
-  if(last>=0){
-    select(last);   // the kit stays as the user set it
-  }
-  if(bad.length) showNote('Не удалось прочитать: '+bad.join(', '));
-  if(last>=0) play();
+  if(last>=0){ select(last); if(studioMode||track().parts?.length) { openStudio(); toast('Загружен проект: '+(track().parts?.length||0)+' мелодических дорожек'); } else play(); }
+  if(bad.length){ showNote('Не удалось прочитать: '+bad.join(', ')); toast('Не удалось прочитать: '+bad.join(', ')); }
 });
 
 // one tap plays or pauses; a second tap within 350 ms takes the track back to the start (playing again if it was playing)
@@ -1220,7 +1247,7 @@ function keepOverdub(){
   let t=track();
   if(t.demo){   // the shipped example stays as it was; the take becomes the user's own copy
     const copy={...t, demo:false, style:undefined, def:undefined, name:'Мой бит '+tracks.length, events:t.events.map(e=>({...e}))};
-    tracks[cur]=t.def ? makeExample(t.def) : demoTrack(); tracks.push(copy); const was=playing, p=pos(); cur=tracks.length-1; t=copy;
+    tracks[cur]=freshDemo(t); tracks.push(copy); const was=playing, p=pos(); cur=tracks.length-1; t=copy;
     list=evs(); idx=findIdx(p); if(was){ startPos=p; startCtx=ctx.currentTime; }
   }
   t.saved=true; t.dirty=false; saveLibrary(); renderTracks(); render();
@@ -1584,7 +1611,7 @@ $('edSave').addEventListener('click',()=>{
   let t=track();
   if(t.demo){
     const copy={...t, demo:false, style:undefined, def:undefined, name:t.name.startsWith('Пример')?'Мой бит':t.name, events:t.events.map(e=>({...e}))};
-    tracks[cur] = t.def ? makeExample(t.def) : demoTrack();   // the example itself stays as shipped
+    tracks[cur] = freshDemo(t);   // the example itself stays as shipped
     tracks.push(copy); cur=tracks.length-1; t=copy; $('edName').value=t.name;
   }
   t.saved=true; t.dirty=false; t.bars=ed.bars;
@@ -1839,20 +1866,21 @@ function moveClip(s, toRow, dt){
 }
 
 function headHTML(row, cat, nm, lvl, m, so, r){
-  const vol=Math.round(lvl*100);
+  const vol=Math.round(lvl*100), safeName=String(nm).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   return `<div class="st-row" data-row="${row}" style="--c:${CATS[cat].c}"><div class="st-head" data-head="${row}">
     <div class="st-ic"><svg viewBox="0 0 24 24">${ICONS[cat]}</svg><div class="knob st-knob" data-knob="${row}" role="slider" tabindex="0" aria-label="Громкость" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${vol}" style="--a:${lvl}"><div class="knob-cap"><span class="knob-ind"></span></div></div></div>
-    <button class="st-name" data-pick="${row}"><span class="cat">${CATS[cat].one||CATS[cat].name}</span><span class="nm">${nm}</span><span class="vl">${vol}%</span></button>
+    <button class="st-name" data-pick="${row}"><span class="cat">${CATS[cat].one||CATS[cat].name}</span><span class="nm">${safeName}</span><span class="vl">${vol}%</span></button>
     <span class="st-acts"><button class="st-m" data-mute="${row}" aria-pressed="${!!m}" aria-label="Заглушить">M</button><button class="st-s" data-solo="${row}" aria-pressed="${!!so}" aria-label="Соло">S</button><button class="st-r" data-arm="${row}" aria-pressed="${!!r}" aria-label="Запись с клавиатуры">R</button></span>
   </div><div class="st-lane" data-lane="${row}"><canvas></canvas></div></div>`;
 }
 function renderStudio(){
   if($('studio').hidden) return;
   const t=track(), parts=t.parts||[], D=duration(), bars=Math.max(1,Math.round(D/barSec()));
-  $('stInfo').textContent=t.bpm+' BPM · '+bars+' т.';
+  $('stInfo').textContent=t.bpm+' BPM · '+bars+' т.'; $('stProjectName').textContent=t.name;
   let h=headHTML(-1,'drums',kit.name+' · '+(t.def?t.def.n:t.name), t.dvol??1, t.dmute, t.dsolo, st.armed===-1);
   parts.forEach((p,i)=>{ const d=INST[p.inst]; h+=headHTML(i,d.cat,d.name,p.vol,p.mute,p.solo,st.armed===i); });
-  h+='<div class="st-adds">'+Object.entries(CATS).filter(([k])=>k!=='drums').map(([k,c])=>`<button class="st-add" data-add="${k}" style="--c:${c.c}"><svg viewBox="0 0 24 24">${ICONS[k]}</svg><span>+ ${c.one}</span></button>`).join('')+`<button class="st-add" data-addfile="1" style="--c:var(--brass)"><svg viewBox="0 0 24 24"><path d="M6 2h8l6 6v14H6zm7 1.5V9h5.5zM15 12v5.3a2.3 2.3 0 1 1-1.5-2.2V12z"/></svg><span>+ MIDI-файл</span></button>`+'</div>';
+  const short={synth:'Синт',bass:'Бас',keys:'Клавиши',strings:'Струны'};
+  $('stAddTools').innerHTML=Object.entries(CATS).filter(([k])=>k!=='drums').map(([k,c])=>`<button class="st-add" data-add="${k}" aria-label="Добавить ${c.one}" style="--c:${c.c}"><svg viewBox="0 0 24 24">${ICONS[k]}</svg><span>+ ${short[k]}</span></button>`).join('')+`<button class="st-add" data-addfile="1" aria-label="Добавить MIDI в проект" style="--c:var(--brass)"><svg viewBox="0 0 24 24"><path d="M6 2h8l6 6v14H6zm7 1.5V9h5.5zM15 12v5.3a2.3 2.3 0 1 1-1.5-2.2V12z"/></svg><span>+ MIDI</span></button>`;
   $('stRows').innerHTML=h;
   $('stKb').hidden=!st.kbOpen; $('stKbBtn').setAttribute('aria-pressed',st.kbOpen); if(st.kbOpen) renderKb();
   setTimeout(()=>drawLanes()); stSnap();
@@ -1902,7 +1930,7 @@ $('stStop').addEventListener('click',()=>{ stop(); drawLanes(); });
 $('stHome').addEventListener('click',()=>{ seekTo(0); drawLanes(); });
 $('stBarMinus').addEventListener('click',()=>stBars(-1));
 $('stBarPlus').addEventListener('click',()=>stBars(1));
-function stBars(d){ const t=ownTrack(), cur=Math.max(1,Math.round(duration()/barSec())); t.bars=Math.max(1,Math.min(64,cur+d)); studioChanged(); }
+function stBars(d){ const t=ownTrack(), cur=Math.max(1,Math.round(duration()/barSec())); t.bars=Math.max(1,Math.min(Math.max(512,cur),cur+d)); studioChanged(); }
 ['cut','copy','paste','del'].forEach(k=>$('st_'+k).addEventListener('click',()=>stAction(k)));
 // timeline: tap or drag anywhere to move the playhead (start, middle, anywhere)
 (()=>{ const tl=$('stTime').parentNode; let on=false;
@@ -1911,10 +1939,9 @@ function stBars(d){ const t=ownTrack(), cur=Math.max(1,Math.round(duration()/bar
   tl.addEventListener('pointermove',e=>{ if(on) go(e); });
   tl.addEventListener('pointerup',()=>on=false); tl.addEventListener('pointercancel',()=>on=false);
 })();
+$('stAddTools').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b)return; if(b.dataset.add)openInstSheet(b.dataset.add,null); else if(b.dataset.addfile){stFileRow=null;$('stFile').click();} });
 $('stRows').addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b) return;
-  if(b.dataset.add){ openInstSheet(b.dataset.add, null); return; }
-  if(b.dataset.addfile){ stFileRow=null; $('stFile').click(); return; }
   if(b.dataset.pick!==undefined){ if(Date.now()<stLongUntil) return; const i=+b.dataset.pick; if(i<0) openKitSheet(); else openInstSheet(INST[track().parts[i].inst].cat, i); return; }
   const t=track(), row = b.dataset.mute ?? b.dataset.solo ?? b.dataset.arm; if(row===undefined) return; const r=+row, p=r<0?null:t.parts[r];
   if(b.dataset.mute!==undefined){ if(p) p.mute=!p.mute; else t.dmute=!t.dmute; }
@@ -2030,6 +2057,15 @@ let stFileRow=null;   // null: the whole file (drums + new instruments), a numbe
 const PROG_INST = pg => pg<4?'key_piano' : pg<8?'key_ep' : pg<16?'key_piano' : pg<24?'key_organ' : pg<32?'key_piano'
   : pg===32?'bass_acoustic' : pg===34?'bass_pick' : pg===36||pg===37?'bass_slap' : pg===38?'bass_synth1' : pg===39?'bass_synth2' : pg<40?'bass_finger'
   : pg<56?'str_ens' : pg<80?'str_ens' : pg===80?'syn_square' : pg===81?'syn_saw' : pg===87?'syn_basslead' : pg<88?'syn_saw' : pg===88?'syn_newage' : pg===89?'syn_warm' : pg<96?'syn_poly' : 'syn_warm';
+function makeStudioProject(m,name){
+  const bpm=Number.isFinite(m.bpm)&&m.bpm>0?m.bpm:120, groups=new Map();
+  const events=m.events.filter(e=>e.ch===9).map(e=>({...e,raw:e.n,n:gmNote(e.n),cut:HAT_OPEN[e.n]})).filter(e=>e.n>=0);
+  let end=Math.max(0,m.end||0); for(const e of events) end=Math.max(end,e.t+.05);
+  for(const n of m.notes){ if(n.ch===9)continue; if(!groups.has(n.ch))groups.set(n.ch,[]); groups.get(n.ch).push({t:n.t,d:n.d,n:n.n,v:n.v}); end=Math.max(end,n.t+n.d); }
+  const parts=[...groups].sort((a,b)=>a[0]-b[0]).map(([ch,notes])=>({id:'midi-'+ch+'-'+Math.random().toString(36).slice(2,8),inst:PROG_INST(m.prog[ch]??0),vol:.8,mute:false,notes,cuts:[]}));
+  const bars=Math.max(1,Math.ceil(end/(240/bpm)-1e-8));
+  return {name,title:m.title,bpm,chan:9,events,parts,bars,saved:true};
+}
 $('stFile').addEventListener('change', async e=>{
   const f=e.target.files[0]; e.target.value=''; if(!f) return;
   let m; try{ m=parseMidi(await f.arrayBuffer()); }catch(err){ toast('Не удалось прочитать '+f.name); return; }
@@ -2226,6 +2262,8 @@ $('prClear').addEventListener('click',()=>{ const b=$('prClear'); if(!b.classLis
 window.addEventListener('resize',()=>{ if(pr.open) prLayout(); });
 [['stInfoBtn','stHint'],['prInfo','prHint']].forEach(([b,h])=>$(b).addEventListener('click',()=>{ $(h).hidden=!$(h).hidden; $(b).setAttribute('aria-expanded',!$(h).hidden); setTimeout(()=>{ drawLanes(); prDraw(); }); }));
 
-setupMix(); renderKits(); showRoom(); renderMixer(); select(0); requestAnimationFrame(frame);
+setupMix(); renderKits(); showRoom(); renderMixer();
+const lastStudio=tracks.reduce((found,t,i)=>!t.demo&&t.parts?.length?i:found,0);
+select(lastStudio); openStudio(); requestAnimationFrame(frame);
 loadKit().catch(()=>setStatus('Нажмите «Играть»'));
 </script>
