@@ -9,6 +9,13 @@ for marker, data in [('INSTDATA', instruments), ('KITDATA',(web/'kitdata.json').
     token = '/*__'+marker+'__*/'
     assert page.count(token)==1 and data
     page = page.replace(token,data)
+for name in ('guitar','bass'):
+    bank = (web/(name+'.json')).read_text()
+    assert json.loads(bank)
+    page = page.replace('/*__'+name+'__*/', bank)
+archive = ''.join(p.read_text() for p in sorted(web.glob('steel-source.part*')))
+assert archive and '/*__STEEL__*/' in page
+page = page.replace('/*__STEEL__*/', archive)
 dest = web.parent/'app/src/main/assets/index.html'
 dest.parent.mkdir(exist_ok=True,parents=True)
 dest.write_text(page)

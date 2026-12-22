@@ -12,7 +12,7 @@ android {
         targetSdk 34
         // every CI build gets a higher number so Android installs it as an update
         versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger() + 142)
-        versionName('1.42')
+        versionName('1.49')
     }
 
     // One fixed key for every build: Android only accepts an update signed with the same key as the installed app.
