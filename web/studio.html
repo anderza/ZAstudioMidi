@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>ZAstudio 1.50</title>
+<title>ZAstudio 1.51</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Manrope:wght@400;600;700&display=swap">
 <style>
@@ -902,6 +902,26 @@ body input[type=range]::-moz-range-thumb{width:17px!important;height:17px!import
 .compact .line2 label:has(#edAddLane){flex-basis:120px}
 .compact #edAddLane{width:100%}
 @media(max-width:360px){.compact .line2 label:has(#edAddLane){flex-basis:98px}}
+
+/* 1.51 — one compact action row, no track or instrument title. */
+#editor,#proll{padding-inline:max(6px,env(safe-area-inset-left,0px)) max(6px,env(safe-area-inset-right,0px))}
+#editor .quickbar,#proll .quickbar{grid-column:1/-1;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;position:relative;overflow:visible}
+#editor .quickbar>button,#proll .quickbar>button{width:100%;min-width:0;height:32px;padding:0 2px;box-sizing:border-box;flex:none;border-radius:6px;overflow:hidden;white-space:nowrap;display:flex;align-items:center;justify-content:center;line-height:1}
+#editor .quickbar .info,#proll .quickbar .info{border:1px solid var(--edge);background:var(--panel-2);font-size:15px}
+.quickbar #edClose,.quickbar #prClose{color:var(--brass);border-color:#926529}
+#editor .quickbar .ctl.sm,#proll .quickbar .ctl.sm,#editor .quickbar #edUndo,#proll .quickbar #prUndo{width:100%;height:32px}
+#editor .quickbar .ctl.sm svg,#proll .quickbar .ctl.sm svg{width:18px;height:18px}
+#editor .quickbar #drExportOptions button{width:100%;height:32px}
+@media(max-width:720px){
+ #editor .quickbar button[data-glyph],#proll .quickbar button[data-glyph]{font-size:0;gap:0}
+ .quickbar button[data-glyph]::before{content:attr(data-glyph);font-size:17px;font-weight:650;line-height:1}
+ .quickbar #prMidi svg{display:none}
+ .quickbar #drExportMenu{font-size:9px}
+ .quickbar #edMode[aria-pressed=false]::before,.quickbar #prMode[aria-pressed=false]::before{content:'↔'}
+ .quickbar #edClear[data-armed]::before,.quickbar #prClear.arm::before{content:'?';color:white}
+ .quickbar #edSave.saved::before{content:'✓';opacity:.65}
+}
+@media(min-width:721px){#editor .quickbar,#proll .quickbar{grid-template-columns:repeat(10,minmax(0,1fr))}}
 </style>
 
 </head>
@@ -929,14 +949,9 @@ body input[type=range]::-moz-range-thumb{width:17px!important;height:17px!import
     </div>
   </div>
   <div class="editor" id="editor" role="dialog" aria-label="Редактор дорожки" hidden>
-    <div class="ed-top">
-      <input id="edName" aria-label="Название дорожки" autocomplete="off">
-      <button class="ed-b primary" id="edSave">Сохранить</button>
-      <button class="ed-b" id="edClose">Закрыть</button>
-      <button class="info" id="edInfo" aria-label="Подсказки" aria-expanded="false" aria-controls="edHint">i</button>
-    </div>
-    <div class="ed-tools compact"><div class="line line0"><button class="ctl sm" id="edPlay" aria-label="Играть"><svg viewBox="0 0 24 24" id="edPlayIcon"><path d="M6 3 21.59 12 6 21Z"/></svg></button><button class="ctl sm" id="edStop" aria-label="Стоп"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14"/></svg></button><button class="ed-b" id="edMode" aria-pressed="true">Рамка</button><button class="ed-b" id="edUndo" disabled aria-label="Отменить" title="Отменить"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M7 3 2 8l5 5M3 8h9a5 5 0 0 1 0 10H9"/></svg></button><button class="ed-b" id="edQuant" title="Притянуть удары к сетке">Выровнять</button><button class="ed-b primary" id="drExportMenu" aria-expanded="false" aria-controls="drExportOptions">MIDI ▾</button><div id="drExportOptions" hidden><button class="ed-b" id="edMidi">Сохранить MIDI · тип 1</button><button class="ed-b" id="edExport">Сохранить MIDI · тип 0</button></div></div><div class="line line1"><label class="ed-f">Сетка <select id="edGrid"><option value="8">1/8</option><option value="16" selected>1/16</option><option value="32">1/32</option></select></label><label class="ed-f">Темп <input id="edBpm" type="number" min="40" max="300" inputmode="numeric"></label><span class="ed-f">Такты <button class="ed-b sq" id="edBarMinus" aria-label="Убрать такт">−</button><output id="edBars">4</output><button class="ed-b sq" id="edBarPlus" aria-label="Добавить такт">+</button></span></div><div class="line line2"><label class="ed-f">Сила <input id="edVel" type="range" min="20" max="127" value="100"><output id="edVelOut">100</output></label><label class="ed-f"><select id="edAddLane" aria-label="Добавить инструмент"><option value="">+ Инструмент</option></select></label><button class="ed-b danger" id="edClear">Очистить</button></div></div>
-    <div class="ed-hint" id="edHint" hidden>«Выбрать всё» выделяет все удары. ↑ и ↓ в Piano Roll сдвигают на одну MIDI-ноту, в «Инструментах» — на соседнюю строку по кругу. ← и → сдвигают на шаг сетки. Потяните от свободной клетки по диагонали для выделения. Перетащите любую выделенную ноту, чтобы сдвинуть группу. Касание снимает выделение. Для прокрутки нажмите «Рамка». Нажмите на клетку, чтобы поставить удар, нажмите на удар, чтобы убрать. Нажатие на название инструмента даёт его послушать, удержание выделяет все его ноты, выделенные ноты можно перетащить на другой инструмент. Сведите или разведите два пальца, чтобы изменить масштаб сетки. «Выровнять» ставит удары точно по клеткам выбранной сетки (только выделенные, если что-то выделено).</div>
+    <input hidden id="edName" aria-label="Название дорожки" autocomplete="off">
+    <div class="ed-tools compact"><div class="line line0 quickbar"><button class="ed-b" id="edClose" title="Закрыть" aria-label="Закрыть" data-glyph="✕">Закрыть</button><button class="ctl sm" id="edPlay" aria-label="Играть"><svg viewBox="0 0 24 24" id="edPlayIcon"><path d="M6 3 21.59 12 6 21Z"/></svg></button><button class="ctl sm" id="edStop" aria-label="Стоп"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14"/></svg></button><button class="ed-b" id="edMode" aria-pressed="true" title="Рамка / прокрутка" aria-label="Рамка / прокрутка" data-glyph="▧">Рамка</button><button class="ed-b" id="edUndo" disabled aria-label="Отменить" title="Отменить"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M7 3 2 8l5 5M3 8h9a5 5 0 0 1 0 10H9"/></svg></button><button class="ed-b" id="edQuant" title="Притянуть удары к сетке" aria-label="Выровнять" data-glyph="≋">Выровнять</button><button class="ed-b primary" id="drExportMenu" title="Экспорт MIDI" aria-label="Экспорт MIDI" aria-expanded="false" aria-controls="drExportOptions">MIDI ▾</button><button class="ed-b primary" id="edSave" title="Сохранить" aria-label="Сохранить" data-glyph="✓">Сохранить</button><button class="ed-b danger" id="edClear" title="Очистить" aria-label="Очистить" data-glyph="×">Очистить</button><button class="info" id="edInfo" aria-label="Подсказки" aria-expanded="false" aria-controls="edHint">i</button><div id="drExportOptions" hidden><button class="ed-b" id="edMidi">Сохранить MIDI · тип 1</button><button class="ed-b" id="edExport">Сохранить MIDI · тип 0</button></div></div><div class="line line1"><label class="ed-f">Сетка <select id="edGrid"><option value="8">1/8</option><option value="16" selected>1/16</option><option value="32">1/32</option></select></label><label class="ed-f">Темп <input id="edBpm" type="number" min="40" max="300" inputmode="numeric"></label><span class="ed-f">Такты <button class="ed-b sq" id="edBarMinus" aria-label="Убрать такт">−</button><output id="edBars">4</output><button class="ed-b sq" id="edBarPlus" aria-label="Добавить такт">+</button></span></div><div class="line line2"><label class="ed-f">Сила <input id="edVel" type="range" min="20" max="127" value="100"><output id="edVelOut">100</output></label><label class="ed-f"><select id="edAddLane" aria-label="Добавить инструмент"><option value="">+ Инструмент</option></select></label></div></div>
+    <div class="ed-hint" id="edHint" hidden>«Выбрать всё» выделяет все удары. Без выделения стрелки прокручивают поле. При выделении ↑ и ↓ в Piano Roll сдвигают на одну MIDI-ноту, в «Инструментах» — на соседнюю строку по кругу; ← и → сдвигают на шаг сетки. Потяните от свободной клетки по диагонали для выделения. Перетащите любую выделенную ноту, чтобы сдвинуть группу. Касание снимает выделение. Для прокрутки нажмите «Рамка». Нажмите на клетку, чтобы поставить удар, нажмите на удар, чтобы убрать. Нажатие на название инструмента даёт его послушать, удержание выделяет все его ноты, выделенные ноты можно перетащить на другой инструмент. Сведите или разведите два пальца, чтобы изменить масштаб сетки. «Выровнять» ставит удары точно по клеткам выбранной сетки (только выделенные, если что-то выделено).</div>
     <div class="ed-sel" id="edSelBar" hidden>
       <span>Выбрано: <b id="edSelInfo">0</b></span>
       <label class="ed-f">Сила <input id="edSelVel" type="range" min="1" max="127" value="100"><output id="edSelVelOut">100</output></label>
@@ -1180,15 +1195,9 @@ body input[type=range]::-moz-range-thumb{width:17px!important;height:17px!import
     </div>
   </div>
   <div class="editor proll" id="proll" role="dialog" aria-label="Пианоролл" hidden>
-    <div class="ed-top">
-      <b class="pr-name" id="prName"></b>
-      <button class="ed-b" id="prSound">Звук ▾</button>
-      <span class="st-sp"></span>
-      <button class="info" id="prInfo" aria-label="Подсказки" aria-expanded="false" aria-controls="prHint">i</button>
-      <button class="ed-b" id="prClose">Закрыть</button>
-    </div>
-    <div class="ed-tools compact"><div class="line line0"><button class="ctl sm" id="prPlay" aria-label="Играть"><svg viewBox="0 0 24 24" id="prPlayIcon"><path d="M6 3 21.59 12 6 21Z"/></svg></button><button class="ctl sm" id="prStop" aria-label="Стоп"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14"/></svg></button><button class="ed-b" id="prMode" aria-pressed="true">Рамка</button><button class="ed-b" id="prUndo" disabled aria-label="Отменить" title="Отменить"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M7 3 2 8l5 5M3 8h9a5 5 0 0 1 0 10H9"/></svg></button><button class="ed-b" id="prQuant">Выровнять</button><button class="ed-b primary" id="prMidi" aria-label="Сохранить MIDI" title="Сохранить MIDI">MIDI <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 1v9m-4-4 4 4 4-4M2 11v3h12v-3"/></svg></button></div><div class="line line1"><label class="ed-f">Сетка <select id="prGrid"><option value="8">1/8</option><option value="16" selected>1/16</option><option value="32">1/32</option></select></label><label class="ed-f">Длина <select id="prLen"><option value="16">1/16</option><option value="8" selected>1/8</option><option value="4">1/4</option><option value="2">1/2</option><option value="1">такт</option></select></label><button class="ed-b danger" id="prClear">Очистить</button></div><div class="line line2"><label class="ed-f">Сила <input id="prVel" type="range" min="20" max="127" value="100"><output id="prVelOut">100</output></label><label class="ed-f">Громк. <input id="prVol" type="range" min="0" max="100" value="80"><output id="prVolOut">80</output></label></div></div>
-    <div class="ed-hint" id="prHint" hidden>«Выбрать всё» выделяет все ноты этой дорожки. ↑ и ↓ меняют высоту на полутон, ← и → сдвигают на один шаг сетки. Потяните от свободной клетки по диагонали для выделения. Перетащите любую выделенную ноту, чтобы сдвинуть группу. Касание снимает выделение. Для прокрутки нажмите «Рамка». Нажмите на пустую клетку, чтобы поставить ноту выбранной длины, нажмите на ноту, чтобы убрать. Ноту можно перетащить пальцем: за середину по высоте и времени, за правый край — изменить длину. Сведите два пальца для уменьшения поля или разведите для увеличения. Клавиши слева дают послушать звук. Нажатие на линейку с номерами тактов переносит курсор. «Выровнять» ставит ноты точно по сетке.</div>
+    
+    <div class="ed-tools compact"><div class="line line0 quickbar"><button class="ed-b" id="prClose" title="Закрыть" aria-label="Закрыть" data-glyph="✕">Закрыть</button><button class="ctl sm" id="prPlay" aria-label="Играть"><svg viewBox="0 0 24 24" id="prPlayIcon"><path d="M6 3 21.59 12 6 21Z"/></svg></button><button class="ctl sm" id="prStop" aria-label="Стоп"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14"/></svg></button><button class="ed-b" id="prMode" aria-pressed="true" title="Рамка / прокрутка" aria-label="Рамка / прокрутка" data-glyph="▧">Рамка</button><button class="ed-b" id="prUndo" disabled aria-label="Отменить" title="Отменить"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M7 3 2 8l5 5M3 8h9a5 5 0 0 1 0 10H9"/></svg></button><button class="ed-b" id="prQuant" title="Выровнять" aria-label="Выровнять" data-glyph="≋">Выровнять</button><button class="ed-b primary" id="prMidi" data-glyph="↓" aria-label="Сохранить MIDI" title="Сохранить MIDI">MIDI <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 1v9m-4-4 4 4 4-4M2 11v3h12v-3"/></svg></button><button class="ed-b" id="prSound" title="Выбрать звук" aria-label="Выбрать звук" data-glyph="♫">Звук ▾</button><button class="ed-b danger" id="prClear" title="Очистить" aria-label="Очистить" data-glyph="×">Очистить</button><button class="info" id="prInfo" aria-label="Подсказки" aria-expanded="false" aria-controls="prHint">i</button></div><div class="line line1"><label class="ed-f">Сетка <select id="prGrid"><option value="8">1/8</option><option value="16" selected>1/16</option><option value="32">1/32</option></select></label><label class="ed-f">Длина <select id="prLen"><option value="16">1/16</option><option value="8" selected>1/8</option><option value="4">1/4</option><option value="2">1/2</option><option value="1">такт</option></select></label></div><div class="line line2"><label class="ed-f">Сила <input id="prVel" type="range" min="20" max="127" value="100"><output id="prVelOut">100</output></label><label class="ed-f">Громк. <input id="prVol" type="range" min="0" max="100" value="80"><output id="prVolOut">80</output></label></div></div>
+    <div class="ed-hint" id="prHint" hidden>«Выбрать всё» выделяет все ноты этой дорожки. Без выделения стрелки прокручивают поле. При выделении ↑ и ↓ меняют высоту на полутон, ← и → сдвигают на один шаг сетки. Потяните от свободной клетки по диагонали для выделения. Перетащите любую выделенную ноту, чтобы сдвинуть группу. Касание снимает выделение. Для прокрутки нажмите «Рамка». Нажмите на пустую клетку, чтобы поставить ноту выбранной длины, нажмите на ноту, чтобы убрать. Ноту можно перетащить пальцем: за середину по высоте и времени, за правый край — изменить длину. Сведите два пальца для уменьшения поля или разведите для увеличения. Клавиши слева дают послушать звук. Нажатие на линейку с номерами тактов переносит курсор. «Выровнять» ставит ноты точно по сетке.</div>
     <div class="ed-grid"><div class="pr-keys"><canvas id="prKeysCv"></canvas></div><div class="ed-scroll" id="prScroll"><div id="prSpacer" style="position:absolute;top:0;left:0;height:1px"></div><canvas id="prCanvas" style="position:sticky;top:0;left:0;display:block;touch-action:pan-x pan-y"></canvas></div></div>
     <div class="pr-zoom">
       <button class="ed-b" id="prAll">Выбрать всё</button>
@@ -2531,7 +2540,7 @@ $('edAll').onclick=()=>{
   if(!ed.sel.size) toast('На дорожке нет ударов');
 };
 function edShiftRows(delta){
-  if(!ed.sel.size) return toast('Выберите удары');
+  if(!ed.sel.size){ scrollNoteGrid(ed,$('edScroll'),0,delta); return; }
   const rows=ed.lanes, count=rows.length, next=new Map(rows.map((n,i)=>[n,rows[(i+delta+count)%count]]));
   if(ed.pitches&&[...ed.sel].some(e=>e.n-delta<35||e.n-delta>81))return toast('Граница диапазона ударных');
   if(!count || [...ed.sel].some(e=>!next.has(e.n)))return;
@@ -2550,7 +2559,7 @@ function edShiftRows(delta){
 $('edSelUp').onclick=()=>edShiftRows(-1);
 $('edSelDown').onclick=()=>edShiftRows(1);
 function edShiftSel(d){
-  if(!ed.sel.size) return toast('Выберите удары');
+  if(!ed.sel.size){ scrollNoteGrid(ed,$('edScroll'),d,0); return; }
   const dt=d*edStep(), end=ed.bars*barSec();
   if([...ed.sel].some(e=>e.t+dt < -0.00005 || e.t+dt >= end-0.000001))return toast(d<0?'Начало трека':'Конец трека');
   edPush(); for(const e of ed.sel)e.t=Math.max(0,+(e.t+dt).toFixed(8)); edCommit();
@@ -3328,7 +3337,7 @@ function openProll(p){ pianoSelection.clear();
   { const r=+store.get('prRow'), z=+store.get('prZoom'); if(r>=10&&r<=34) pr.row=r; if(z>=0.35&&z<=4) pr.zoom=z; }
   initAudio(); loadInst(p.inst); pr.p=p; pr.open=true; pr.undo=[]; $('prUndo').disabled=true;
   const cat=CATS[INST[p.inst].cat]; pr.lo=Math.min(cat.lo,...p.notes.map(m=>m.n)); pr.hi=Math.max(cat.hi,...p.notes.map(m=>m.n));
-  $('prName').textContent=INST[p.inst].name; $('prName').style.color=cat.c; $('prVol').value=Math.round(p.vol*100); $('prVolOut').textContent=Math.round(p.vol*100);
+  $('prVol').value=Math.round(p.vol*100); $('prVolOut').textContent=Math.round(p.vol*100);
   $('proll').hidden=false; prLayout();
   const ns=p.notes, mid = ns.length ? ns.reduce((a,m)=>a+m.n,0)/ns.length : cat.base;
   const sc=$('prScroll'); sc.scrollTop=Math.max(0,(pr.hi-mid)*pr.row+pr.ruler-sc.clientHeight/2); sc.scrollLeft=Math.max(0,pos()/prStep()*pr.cell-60); prDraw();
@@ -4809,10 +4818,13 @@ if(store.get('demos142')!=='1'){
 
 let lastLaneTap=null;
 const pianoSelection=new Set();
+function scrollNoteGrid(grid,sc,dx,dy){
+  sc.scrollBy({left:dx*grid.cell*4,top:dy*grid.row*3,behavior:'auto'});
+}
 function prTranspose(delta){
  if(!pr.open)return;
  const notes=pr.p.notes.filter(m=>pianoSelection.has(m));
- if(!notes.length){toast('Выделите ноты');return;}
+ if(!notes.length){scrollNoteGrid(pr,$('prScroll'),0,-delta);return;}
  if(notes.some(m=>m.n+delta<0||m.n+delta>127)){toast('Граница MIDI-диапазона');return;}
  prPush();
  for(const m of notes)m.n+=delta;
@@ -4831,7 +4843,7 @@ $('prToneDown').onclick=()=>prTranspose(-1);
 function prShiftTime(delta){
  if(!pr.open)return;
  const notes=pr.p.notes.filter(m=>pianoSelection.has(m));
- if(!notes.length)return toast('Выделите ноты');
+ if(!notes.length){scrollNoteGrid(pr,$('prScroll'),delta,0);return;}
  const dt=delta*prStep(),end=prBars()*barSec();
  if(notes.some(m=>m.t+dt < -0.00005 || m.t+dt >= end-0.00005))
    return toast(delta<0?'Начало трека':'Конец трека');
