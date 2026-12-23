@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>ZAstudio 1.49</title>
+<title>ZAstudio 1.50</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Manrope:wght@400;600;700&display=swap">
 <style>
@@ -841,8 +841,8 @@ body input[type=range]::-moz-range-thumb{width:17px!important;height:17px!import
 #edSelBar>*{flex:none;white-space:nowrap}
 #edSelBar[hidden]{display:none}
 @media(max-height:490px){#editor .drum-shift button{height:31px}#editor .drum-shift{padding:0}}
-#drumView{display:flex;flex:none;padding:3px;gap:3px;border-radius:10px;background:#121214;border:1px solid var(--edge)}
-#drumView button{flex:1;border:0;background:none;height:31px;color:#bcbcc3;font:600 12px system-ui;border-radius:7px;touch-action:manipulation}
+#drumView{display:flex;align-self:flex-start;flex:none;width:min(174px,100%);box-sizing:border-box;padding:2px;gap:2px;border-radius:7px;background:#121214;border:1px solid var(--edge);margin-bottom:-2px}
+#drumView button{flex:1;min-width:0;border:0;background:none;height:24px;padding:0 3px;color:#bcbcc3;font:600 10px system-ui;border-radius:5px;touch-action:manipulation;white-space:nowrap}
 #drumView button[aria-pressed=true]{color:#201608;background:linear-gradient(#ffc14f,#fa9900)}
 #edLanes.pitches button{background:#e8e4dc;color:#25252a;justify-content:flex-end;border-color:#94918c;font-size:11px;padding:0 5px}
 #edLanes.pitches button.dark{background:linear-gradient(#37373b,#141416);color:white;border-color:#0a0a0c}
@@ -937,16 +937,16 @@ body input[type=range]::-moz-range-thumb{width:17px!important;height:17px!import
     </div>
     <div class="ed-tools compact"><div class="line line0"><button class="ctl sm" id="edPlay" aria-label="Играть"><svg viewBox="0 0 24 24" id="edPlayIcon"><path d="M6 3 21.59 12 6 21Z"/></svg></button><button class="ctl sm" id="edStop" aria-label="Стоп"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14"/></svg></button><button class="ed-b" id="edMode" aria-pressed="true">Рамка</button><button class="ed-b" id="edUndo" disabled aria-label="Отменить" title="Отменить"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M7 3 2 8l5 5M3 8h9a5 5 0 0 1 0 10H9"/></svg></button><button class="ed-b" id="edQuant" title="Притянуть удары к сетке">Выровнять</button><button class="ed-b primary" id="drExportMenu" aria-expanded="false" aria-controls="drExportOptions">MIDI ▾</button><div id="drExportOptions" hidden><button class="ed-b" id="edMidi">Сохранить MIDI · тип 1</button><button class="ed-b" id="edExport">Сохранить MIDI · тип 0</button></div></div><div class="line line1"><label class="ed-f">Сетка <select id="edGrid"><option value="8">1/8</option><option value="16" selected>1/16</option><option value="32">1/32</option></select></label><label class="ed-f">Темп <input id="edBpm" type="number" min="40" max="300" inputmode="numeric"></label><span class="ed-f">Такты <button class="ed-b sq" id="edBarMinus" aria-label="Убрать такт">−</button><output id="edBars">4</output><button class="ed-b sq" id="edBarPlus" aria-label="Добавить такт">+</button></span></div><div class="line line2"><label class="ed-f">Сила <input id="edVel" type="range" min="20" max="127" value="100"><output id="edVelOut">100</output></label><label class="ed-f"><select id="edAddLane" aria-label="Добавить инструмент"><option value="">+ Инструмент</option></select></label><button class="ed-b danger" id="edClear">Очистить</button></div></div>
     <div class="ed-hint" id="edHint" hidden>«Выбрать всё» выделяет все удары. ↑ и ↓ в Piano Roll сдвигают на одну MIDI-ноту, в «Инструментах» — на соседнюю строку по кругу. ← и → сдвигают на шаг сетки. Потяните от свободной клетки по диагонали для выделения. Перетащите любую выделенную ноту, чтобы сдвинуть группу. Касание снимает выделение. Для прокрутки нажмите «Рамка». Нажмите на клетку, чтобы поставить удар, нажмите на удар, чтобы убрать. Нажатие на название инструмента даёт его послушать, удержание выделяет все его ноты, выделенные ноты можно перетащить на другой инструмент. Сведите или разведите два пальца, чтобы изменить масштаб сетки. «Выровнять» ставит удары точно по клеткам выбранной сетки (только выделенные, если что-то выделено).</div>
-    <div id="drumView" role="group" aria-label="Вид редактора барабанов">
-      <button id="drPiano" aria-pressed="false">Piano Roll</button>
-      <button id="drNames" aria-pressed="true">Инструменты</button>
-    </div>
     <div class="ed-sel" id="edSelBar" hidden>
       <span>Выбрано: <b id="edSelInfo">0</b></span>
       <label class="ed-f">Сила <input id="edSelVel" type="range" min="1" max="127" value="100"><output id="edSelVelOut">100</output></label>
       <label class="ed-f"><select id="edSelMove"><option value="">Перенести на…</option></select></label>
       <button class="ed-b danger" id="edSelDel">Удалить</button>
       <button class="ed-b" id="edSelClear">Снять</button>
+    </div>
+    <div id="drumView" role="group" aria-label="Вид редактора барабанов">
+      <button id="drPiano" aria-pressed="false">Piano Roll</button>
+      <button id="drNames" aria-pressed="true">Инструменты</button>
     </div>
     <div class="ed-grid">
       <div class="ed-lanes" id="edLanes"></div>
@@ -1188,7 +1188,7 @@ body input[type=range]::-moz-range-thumb{width:17px!important;height:17px!import
       <button class="ed-b" id="prClose">Закрыть</button>
     </div>
     <div class="ed-tools compact"><div class="line line0"><button class="ctl sm" id="prPlay" aria-label="Играть"><svg viewBox="0 0 24 24" id="prPlayIcon"><path d="M6 3 21.59 12 6 21Z"/></svg></button><button class="ctl sm" id="prStop" aria-label="Стоп"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14"/></svg></button><button class="ed-b" id="prMode" aria-pressed="true">Рамка</button><button class="ed-b" id="prUndo" disabled aria-label="Отменить" title="Отменить"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M7 3 2 8l5 5M3 8h9a5 5 0 0 1 0 10H9"/></svg></button><button class="ed-b" id="prQuant">Выровнять</button><button class="ed-b primary" id="prMidi" aria-label="Сохранить MIDI" title="Сохранить MIDI">MIDI <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 1v9m-4-4 4 4 4-4M2 11v3h12v-3"/></svg></button></div><div class="line line1"><label class="ed-f">Сетка <select id="prGrid"><option value="8">1/8</option><option value="16" selected>1/16</option><option value="32">1/32</option></select></label><label class="ed-f">Длина <select id="prLen"><option value="16">1/16</option><option value="8" selected>1/8</option><option value="4">1/4</option><option value="2">1/2</option><option value="1">такт</option></select></label><button class="ed-b danger" id="prClear">Очистить</button></div><div class="line line2"><label class="ed-f">Сила <input id="prVel" type="range" min="20" max="127" value="100"><output id="prVelOut">100</output></label><label class="ed-f">Громк. <input id="prVol" type="range" min="0" max="100" value="80"><output id="prVolOut">80</output></label></div></div>
-    <div class="ed-hint" id="prHint" hidden>«Выбрать всё» выделяет все ноты этой дорожки. ↑ и ↓ меняют высоту на полутон, ← и → сдвигают на один шаг сетки. Потяните от свободной клетки по диагонали для выделения. Перетащите любую выделенную ноту, чтобы сдвинуть группу. Касание снимает выделение. Для прокрутки нажмите «Рамка». Нажмите на пустую клетку, чтобы поставить ноту выбранной длины, нажмите на ноту, чтобы убрать. Ноту можно перетащить пальцем: за середину по высоте и времени, за правый край — изменить длину. Клавиши слева дают послушать звук. Нажатие на линейку с номерами тактов переносит курсор. «Выровнять» ставит ноты точно по сетке.</div>
+    <div class="ed-hint" id="prHint" hidden>«Выбрать всё» выделяет все ноты этой дорожки. ↑ и ↓ меняют высоту на полутон, ← и → сдвигают на один шаг сетки. Потяните от свободной клетки по диагонали для выделения. Перетащите любую выделенную ноту, чтобы сдвинуть группу. Касание снимает выделение. Для прокрутки нажмите «Рамка». Нажмите на пустую клетку, чтобы поставить ноту выбранной длины, нажмите на ноту, чтобы убрать. Ноту можно перетащить пальцем: за середину по высоте и времени, за правый край — изменить длину. Сведите два пальца для уменьшения поля или разведите для увеличения. Клавиши слева дают послушать звук. Нажатие на линейку с номерами тактов переносит курсор. «Выровнять» ставит ноты точно по сетке.</div>
     <div class="ed-grid"><div class="pr-keys"><canvas id="prKeysCv"></canvas></div><div class="ed-scroll" id="prScroll"><div id="prSpacer" style="position:absolute;top:0;left:0;height:1px"></div><canvas id="prCanvas" style="position:sticky;top:0;left:0;display:block;touch-action:pan-x pan-y"></canvas></div></div>
     <div class="pr-zoom">
       <button class="ed-b" id="prAll">Выбрать всё</button>
@@ -2474,7 +2474,7 @@ function dragStart(cx, cy){
   const i=Math.floor(y/ed.row), k=x/ed.cell, st=edStep(), n=ed.lanes[i];
   const on=[...ed.sel].some(e=>e.n===n && k>=e.t/st && k<e.t/st+1);
   if(!on) return false;
-  const orig=new Map([...ed.sel].map(e=>[e,{t:e.t, i:ed.lanes.indexOf(e.n), cut:e.cut}]));
+  const orig=new Map([...ed.sel].map(e=>[e,{t:e.t, i:ed.lanes.indexOf(e.n), cut:e.cut, raw:e.raw}]));
   const is=[...orig.values()].map(o=>o.i), ts=[...orig.values()].map(o=>o.t);
   drag={x0:cx, y0:cy, di:0, dk:0, orig, iMin:Math.min(...is), iMax:Math.max(...is), tMin:Math.min(...ts), tMax:Math.max(...ts)};
   edPush(); return true;
@@ -4847,6 +4847,7 @@ for(const key of ['ed','pr']){
  const sel=drums?()=>ed.sel:()=>pianoSelection;
  const mode=$(key+'Mode');
  let pan=false,g=null,ignore=false;
+ const touchPoints=new Map();let pinchGesture=null, pinchBlocked=false;
  mode.onclick=()=>{pan=!pan;mode.textContent=pan?'Прокрутка':'Рамка';mode.setAttribute('aria-pressed',String(!pan))};
  $(key+'Midi').onclick=()=>{
    const t=track(), p=drums?null:pr.p, label=drums?(t.dname||'Барабаны'):(p.name||INST[p.inst].name);
@@ -4870,7 +4871,59 @@ for(const key of ['ed','pr']){
    box.hidden=true;g=null;ignore=true;draw()
  }
  function gridSelection(ns){const s=sel();s.clear();for(const n of ns)s.add(n)}
+ // Two-finger pinch controls both axes and preserves the musical position under the fingers.
+ function cancelSingleNote(){
+   if(drums && drag){
+     const d=drag;drag=null;
+     d.orig.forEach((o,m)=>{m.t=o.t;m.n=ed.lanes[o.i];m.raw=o.raw;m.cut=o.cut});
+     ed.undo.pop();$('edUndo').disabled=!ed.undo.length;
+   }
+   if(!drums && prDrag){
+     const d=prDrag;prDrag=null;
+     Object.assign(d.m,{t:d.t,d:d.d,n:d.n});
+     if(d.pushed){pr.undo.pop();$('prUndo').disabled=!pr.undo.length}
+   }
+   draw();
+ }
+ function pinchPoint(){
+   const [a,b]=touchPoints.values();
+   return {d:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)),x:(a.x+b.x)/2,y:(a.y+b.y)/2};
+ }
+ function pinchBegin(){
+   cancel();cancelSingleNote();ignore=true;pinchBlocked=true;
+   const p=pinchPoint(),r=sc.getBoundingClientRect();
+   pinchGesture={d:p.d,z:grid.zoom,row:grid.row,kx:(sc.scrollLeft+p.x-r.left)/grid.cell,ky:(sc.scrollTop+p.y-r.top-grid.ruler)/grid.row};
+ }
+ function pinchMove(){
+   if(!pinchGesture||touchPoints.size!==2)return;
+   const p=pinchPoint(),a=pinchGesture,r=sc.getBoundingClientRect(),factor=p.d/a.d;
+   grid.zoom=Math.max(.35,Math.min(4,a.z*factor));
+   if(!drums)grid.row=Math.max(10,Math.min(34,Math.round(a.row*factor)));
+   (drums?edLayout:prLayout)();
+   sc.scrollLeft=Math.max(0,a.kx*grid.cell-(p.x-r.left));
+   sc.scrollTop=Math.max(0,a.ky*grid.row+grid.ruler-(p.y-r.top));
+   if(drums)$('edLanes').scrollTop=sc.scrollTop;
+   draw();
+ }
+ function pinchFinish(e){
+   if(e.pointerType!=='touch')return;
+   touchPoints.delete(e.pointerId);
+   if(!pinchBlocked)return;
+   e.stopImmediatePropagation();
+   if(touchPoints.size<2 && pinchGesture){
+     pinchGesture=null;
+     if(drums){try{localStorage.setItem('edZoom',ed.zoom.toFixed(3))}catch(_){}}
+     else{store.set('prRow',String(pr.row));store.set('prZoom',String(pr.zoom))}
+   }
+   if(!touchPoints.size){pinchBlocked=false;ignore=true;prIgnore=Date.now()+400;pinchEnd=Date.now()+400}
+ }
  cv.addEventListener('pointerdown',e=>{
+   if(e.pointerType==='touch'){
+     touchPoints.set(e.pointerId,{x:e.clientX,y:e.clientY});
+     cv.setPointerCapture(e.pointerId);
+     if(touchPoints.size===2)pinchBegin();
+     if(pinchBlocked){e.preventDefault();e.stopImmediatePropagation();return}
+   }
    if(!e.isPrimary){cancel();return}
    ignore=false;if(e.button!==0)return;
    const a=point(e),step=drums?edStep():prStep();
@@ -4886,7 +4939,18 @@ for(const key of ['ed','pr']){
      g.min=Math.min(...rows);g.max=Math.max(...rows);g.start=Math.min(...times);g.end=Math.max(...times)
    }else if(!pan)g.before=[...sel()];
  },true);
- for(const type of ['mousedown','touchstart'])cv.addEventListener(type,e=>{if(g||(type==='mousedown'&&ignore))e.stopImmediatePropagation()},true);
+ for(const type of ['mousedown','touchstart','touchmove','touchend','touchcancel'])cv.addEventListener(type,e=>{
+   if(pinchBlocked || (type==='touchstart' && e.touches.length>1) || (type==='touchend' && ignore && !g) || (type==='mousedown' && ignore)){
+     if(e.cancelable)e.preventDefault();e.stopImmediatePropagation();
+   }else if(g && (type==='mousedown'||type==='touchstart'))e.stopImmediatePropagation();
+ },{capture:true,passive:false});
+ cv.addEventListener('pointermove',e=>{
+   if(e.pointerType!=='touch'||!touchPoints.has(e.pointerId))return;
+   touchPoints.set(e.pointerId,{x:e.clientX,y:e.clientY});
+   if(pinchBlocked){e.preventDefault();e.stopImmediatePropagation();pinchMove()}
+ },true);
+ cv.addEventListener('pointerup',pinchFinish,true);
+ cv.addEventListener('pointercancel',pinchFinish,true);
  cv.addEventListener('click',e=>{if(ignore){e.stopImmediatePropagation();ignore=false}},true);
  cv.addEventListener('pointermove',e=>{
    if(!g||e.pointerId!==g.id)return;
