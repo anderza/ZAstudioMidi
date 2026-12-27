@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>ZAstudio 1.51</title>
+<title>ZAstudio 1.52</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Manrope:wght@400;600;700&display=swap">
 <style>
@@ -924,7 +924,27 @@ body input[type=range]::-moz-range-thumb{width:17px!important;height:17px!import
 @media(min-width:721px){#editor .quickbar,#proll .quickbar{grid-template-columns:repeat(10,minmax(0,1fr))}}
 </style>
 
-</head>
+<style>.st-head[data-head]{grid-template-areas:"tile name knob" "tile acts acts"}
+.st-head[data-head] .st-acts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;max-width:152px;width:100%}
+.st-head[data-head] .st-acts button{width:100%;padding:0;font-weight:700}
+.st-head .st-acts .rackopen{color:#ffb445;background:#382b1b;border-color:#845924;font-size:10px}
+.fxtabs{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.fxtabs .fxt{font-size:clamp(10px,2.9vw,12px)}
+.fxpanel{padding:8px 5px;background:linear-gradient(#29292e,#19191c);border-color:#414147}
+.rackbar,.rackform{display:flex;align-items:center;gap:5px;padding:0 3px}
+.rackbar select,.rackform input{flex:1;min-width:0;width:0;font-size:12px;background:#161619;color:#ffd18a;border:1px solid #45454a;border-radius:7px;height:32px;padding:0 6px}
+.rackbar button,.rackform button{height:32px}
+.rackform{margin-top:8px}.rackform input{color:white}
+.rackpots{display:flex;justify-content:center;gap:2px;margin:14px 0 10px}
+.rackpot{flex:1;min-width:0;max-width:108px;display:flex;align-items:center;flex-direction:column;gap:6px;touch-action:none;user-select:none;cursor:ns-resize;color:#cccbd1;font:600 clamp(9px,2.6vw,12px) system-ui}
+.rackpot output{white-space:nowrap;color:#ffb542;min-width:0;font:600 clamp(9px,2.5vw,12px) system-ui;font-variant-numeric:tabular-nums}
+.rackring{width:min(94%,68px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:conic-gradient(from 225deg,#ff9f0a 0deg calc(var(--a)*270deg),#52525a calc(var(--a)*270deg) 270deg,transparent 270deg)}
+.rackring .knob-cap{width:83%;height:83%;box-shadow:0 0 0 2px #161619,0 4px 5px #0009,inset 0 1px 2px #ffffff59;background:radial-gradient(ellipse at 40% 20%,#6d6d77,#33333b 58%,#212126 80%)}
+.rackring .knob-ind{background:#ffcf80;height:31%;width:3px;top:6%}
+.rackpot:focus-visible{outline:1px solid var(--brass)}
+#fxSheet .mix-head .mh{min-width:0}#fxTitle{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+@media(orientation:landscape) and (max-height:420px){.rackring{max-width:44px}.rackpots{margin:6px 0}.rackpot{gap:3px}#fxSheet{padding-top:9px;padding-bottom:8px}}
+</style></head>
 <body>
 <div class="app">
   <!-- The app opens straight into the Studio. These hidden controls keep the drum-pad engine (pads, pad recording, the old seek bar) wired up. -->
@@ -1142,7 +1162,7 @@ body input[type=range]::-moz-range-thumb{width:17px!important;height:17px!import
   </div>
   <div class="mixer" id="fxSheet" role="dialog" aria-label="Эффекты дорожки" hidden>
     <div class="mixer-in">
-      <div class="mix-head"><div class="mh"><h2 id="fxTitle">FX</h2><small>Дилей и реверберация общие, ползунок задаёт, сколько дорожки в них уходит</small></div><div class="acts"><button id="fxReset">Сбросить</button><button id="fxClose">Готово</button></div></div>
+      <div class="mix-head"><div class="mh"><h2 id="fxTitle">FX</h2></div><div class="acts"><button id="fxReset">Сбросить</button><button id="fxClose">Готово</button></div></div>
       <div id="fxRows"></div>
     </div>
   </div>
@@ -2857,7 +2877,7 @@ function headHTML(row, cat, nm, lvl, m, so, r){
     <span class="st-tile">${icon48(cat)}</span>
     <button class="st-name" data-pick="${row}"><span class="nm">${nm}</span><span class="cat">${CATS[cat].one||CATS[cat].name} <span class="vl">${vol}%</span></span></button>
     <div class="knob st-knob" data-knob="${row}" role="slider" tabindex="0" aria-label="Громкость" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${vol}" style="--a:${lvl}"><div class="knob-cap"><span class="knob-ind"></span></div></div>
-    <span class="st-acts"><button class="st-m" data-mute="${row}" aria-pressed="${!!m}" aria-label="Заглушить">M</button><button class="st-s" data-solo="${row}" aria-pressed="${!!so}" aria-label="Соло">S</button><button class="st-r" data-arm="${row}" aria-pressed="${!!r}" aria-label="Запись с клавиатуры">R</button><button class="st-pencil" data-actions="${row}" aria-label="Изменить инструмент" title="Изменить инструмент"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 21 5-1 13-13a2 2 0 0 0 0-3l-1-1a2 2 0 0 0-3 0L4 16zM14.5 5.5l4 4M4 16l4 4"/></svg></button></span>
+    <span class="st-acts"><button class="st-m" data-mute="${row}" aria-pressed="${!!m}" aria-label="Заглушить">M</button><button class="st-s" data-solo="${row}" aria-pressed="${!!so}" aria-label="Соло">S</button><button class="st-r" data-arm="${row}" aria-pressed="${!!r}" aria-label="Запись с клавиатуры">R</button><button class="st-pencil" data-actions="${row}" aria-label="Изменить инструмент" title="Изменить инструмент"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 21 5-1 13-13a2 2 0 0 0 0-3l-1-1a2 2 0 0 0-3 0L4 16zM14.5 5.5l4 4M4 16l4 4"/></svg></button><button class="rackopen" data-rackopen="${row}" aria-label="Эффекты дорожки">FX</button></span>
   </div><div class="st-lane" data-lane="${row}"><canvas></canvas></div></div>`;
 }
 function renderStudio(){
@@ -3062,6 +3082,7 @@ $('stRows').addEventListener('click',e=>{
   if(b.dataset.add){ openInstSheet(b.dataset.add, null); return; }
   if(b.dataset.addfile){ stFileRow=null; $('stFile').click(); return; }
   if(b.dataset.addmenu){ openAddSheet(); return; }
+  if(b.dataset.rackopen!==undefined){const i=+b.dataset.rackopen;initAudio();openFx(i<0?'d':'p'+i,true);return;}
   if(b.dataset.actions!==undefined){openInstActions(+b.dataset.actions);return;}
   if(b.dataset.pick!==undefined){ return; }
   const t=track(), row = b.dataset.mute ?? b.dataset.solo ?? b.dataset.arm; if(row===undefined) return; const r=+row, p=r<0?null:t.parts[r];
@@ -4006,19 +4027,54 @@ function setPanEl(el,p){ el.style.setProperty('--a',(p+1)/2); el.setAttribute('a
 /* ---------- effects of one track: a small button per effect, tapping one opens its controls underneath ---------- */
 let fxKey=null, fxTab=null;
 const fxFind=k=>{ for(const [tab,ps] of Object.entries(FXP)) for(const p of ps) if(p[0]===k) return [tab,p]; return [null,null]; };
-function fxPanelHTML(key){ const o=tObj(key); if(!o) return ''; const fx=o.fx();
-  const tabs=FX_TABS.map(([k,n])=>`<button class="fxt${fxOn[k](fx)?' on':''}" data-fxtab="${k}" data-fxt="${key}" aria-expanded="${fxTab===k}">${n}</button>`).join('');
-  let body='';
-  if(fxTab && FXP[fxTab]){
-    body=FXP[fxTab].map(([k,n,mn,mx,stp,,fmt])=>{ const v=fxv(fx,k);
-      return `<div class="set-row fxr"><span>${n}</span><input type="range" min="${mn}" max="${mx}" step="${stp}" value="${v}" data-fxk="${k}" data-fxt="${key}" aria-label="${n}"><output>${fmt(v)}</output></div>`; }).join('')
-      + `<div class="fxp-acts">${fxTab==='d'?`<button class="ed-b" data-fxsync="${key}">По темпу</button>`:''}${fxTab==='pan'?`<button class="ed-b" data-fxctr="${key}">По центру</button>`:''}<button class="ed-b" data-fxreset="${fxTab}" data-fxt="${key}">Сбросить</button></div>`;
-  }
-  return `<div class="fxtabs">${tabs}</div>${body?`<div class="fxpanel">${body}</div>`:''}`; }
+let rackDirect=false;
+const rackStyles=['Стандарт','Рок','Панк-рок','Модерн','Поп','Электро'];
+const rackNames={c:['Мягкий','Ровный','Плотный','Атака','Лимит'],h:['Лёгкий','Дубль','Широкий','Волна','Вибрато'],d:['Слэп','Отскок','Пульс','Эхо','Каскад'],r:['Комната','Студия','Пластина','Зал','Собор'],pan:['Лево','Левее','Центр','Правее','Право']};
+const rackSteps={
+ c:[[-80,.22,2,32,240,1],[-65,.35,3,16,170,2],[-58,.52,4,8,120,3],[-54,.58,5,35,90,3.5],[-48,.69,12,2,70,4]],
+ h:[[.12,.4,.25],[.23,.7,.4],[.34,.5,.72],[.42,1.5,.66],[.55,3.4,.7]],
+ d:[[.14,90,.08],[.22,170,.18],[.27,310,.29],[.34,460,.42],[.39,620,.58]],
+ r:[[.1,.7,5,7000],[.16,1.3,10,8000],[.21,2,25,9500],[.29,3.2,35,6750],[.36,4.8,60,5500]],
+ pan:[[-1],[-.5],[0],[.5],[1]]};
+const rackStyleFactors={c:[[1,1,1,1,1,1],[1,1.1,1.2,1.4,.8,1],[1,1.2,1.3,.6,.6,1],[1,1.15,1.5,.8,1,1],[1,.9,.9,1,1.2,1],[1,1.25,1.4,.4,.7,1]],h:[[1,1,1],[.85,.8,1.1],[.7,1.4,.75],[1.1,.7,1.25],[.9,1.2,.9],[1.3,1.6,1.3]],d:[[1,1,1],[.85,.85,.9],[.7,.6,.7],[1.1,1.15,1.2],[.9,1.25,1],[1.3,1.5,1.35]],r:[[1,1,1,1],[.9,.8,1.2,.8],[.75,.65,.5,1.1],[1.15,1.2,1.5,.9],[1,1.1,1.3,1.2],[1.25,1.3,1.8,.7]],pan:[[.8],[1],[.9],[.7],[.6],[.96]]};
+function rackClamp(p,v){return +Math.min(p[3],Math.max(p[2],p[2]+Math.round((v-p[2])/p[4])*p[4])).toFixed(4)}
+function rackFactory(tab,i,j){return rackSteps[tab][j].map((v,k)=>rackClamp(FXP[tab][k],v*rackStyleFactors[tab][i][k]))}
+function rackMine(tab){try{const a=JSON.parse(localStorage.getItem('za.fx.152.'+tab));return Array.isArray(a)?a.filter(x=>x&&typeof x.name==='string'&&Array.isArray(x.v)&&x.v.length===FXP[tab].length&&x.v.every(Number.isFinite)):[]}catch{return []}}
+const rackLabels={cg:'Гейт',c:'Сжатие',cr:'Ratio',ca:'Атака',cl:'Спад',cm:'Выход',rp:'Предзад.',dt:'Время',df:'Повтор'};
+function fxPanelHTML(key){
+ const o=tObj(key);if(!o)return '';const fx=o.fx(),t=fxTab;
+ let out='<div class="fxtabs">'+FX_TABS.map(([k,n])=>`<button class="fxt${fxOn[k](fx)?' on':''}" data-fxtab="${k}" data-fxt="${key}" aria-expanded="${t===k}">${k==='r'?'Реверберация':n}</button>`).join('')+`<button class="fxt ${fx.eq?.some(Boolean)?'on':''}" data-rackeq="${key}">Эквалайзер</button></div>`;
+ if(!FXP[t])return out;
+ const mine=rackMine(t),vals=FXP[t].map(p=>fxv(fx,p[0])),same=a=>a.every((v,i)=>v===vals[i]);let chosen=false;
+ function opt(id,name,a){let sel=!chosen&&same(a);chosen=chosen||sel;return `<option value="${id}" ${sel?'selected':''}>${escH(name)}</option>`}
+ const opts=(mine.length?'<optgroup label="Мои">'+mine.map((m,i)=>opt('m'+i,m.name,m.v)).join('')+'</optgroup>':'')+rackStyles.map((s,i)=>'<optgroup label="'+s+'">'+rackNames[t].map((n,j)=>opt(i+':'+j,s+' · '+n,rackFactory(t,i,j))).join('')+'</optgroup>').join('');
+ return out+`<div class="fxpanel" data-track="${key}" data-unit="${t}"><div class="rackbar"><span style="font-size:11px;color:var(--muted)">Пресеты</span><select aria-label="Пресеты" class="rackpreset"><option value="" disabled>Свои настройки</option>${opts}</select><button class="ed-b primary" data-racksave>Сохранить</button></div>
+ <div class="rackpots">${FXP[t].map(([k,n,lo,hi,step,,fmt],i)=>`<div class="rackpot" role="slider" tabindex="0" aria-label="${n}" aria-valuemin="${lo}" aria-valuemax="${hi}" aria-valuenow="${vals[i]}" aria-valuetext="${fmt(vals[i])}" data-pot="${i}" style="--a:${(vals[i]-lo)/(hi-lo)}"><span>${rackLabels[k]||n}</span><div class="rackring"><div class="knob-cap"><span class="knob-ind"></span></div></div><output>${fmt(vals[i])}</output></div>`).join('')}</div>
+ <div class="fxp-acts">${t==='d'?`<button class="ed-b" data-fxsync="${key}">По темпу</button>`:''}${t==='pan'?`<button class="ed-b" data-fxctr="${key}">По центру</button>`:''}<button class="ed-b" data-fxreset="${t}" data-fxt="${key}">Сбросить</button></div>
+ <form class="rackform" hidden><input placeholder="Название пресета" aria-label="Название пресета" maxlength="40" required><button class="ed-b primary">Записать</button><button type="button" class="ed-b" data-cancelrack>Отмена</button></form></div>`;
+}
+function rackSet(el,value){
+ const panel=el.closest('.fxpanel'),{track:key,unit:t}=panel.dataset,fx=tObj(key).fx(),p=FXP[t][+el.dataset.pot];
+ fx[p[0]]=rackClamp(p,value);applyStrips();
+ panel.querySelectorAll('.rackpot').forEach((b,i)=>{const q=FXP[t][i],v=fxv(fx,q[0]);b.style.setProperty('--a',(v-q[2])/(q[3]-q[2]));b.setAttribute('aria-valuenow',v);b.setAttribute('aria-valuetext',q[6](v));b.querySelector('output').textContent=q[6](v)});
+ panel.querySelector('select').value='';panel.previousElementSibling.querySelector('[data-fxtab="'+t+'"]').classList.toggle('on',fxOn[t](fx))
+}
+let rackDrag=null;
+document.addEventListener('pointerdown',e=>{let b=e.target.closest('.rackpot');if(!b||rackDrag)return;e.preventDefault();b.setPointerCapture(e.pointerId);rackDrag={b,id:e.pointerId,y:e.clientY,x:e.clientX,v:+b.getAttribute('aria-valuenow')}});
+document.addEventListener('pointermove',e=>{let g=rackDrag;if(!g||g.id!==e.pointerId)return;const p=FXP[g.b.closest('.fxpanel').dataset.unit][+g.b.dataset.pot];rackSet(g.b,g.v+(g.y-e.clientY+e.clientX-g.x)*(p[3]-p[2])/160)});
+for(const type of ['pointerup','pointercancel','lostpointercapture'])document.addEventListener(type,e=>{if(rackDrag?.id===e.pointerId){rackDrag=null;fxSaved()}});
+function rackStep(b,dir){const p=FXP[b.closest('.fxpanel').dataset.unit][+b.dataset.pot];rackSet(b,+b.getAttribute('aria-valuenow')+dir*p[4]);fxSaved()}
+document.addEventListener('wheel',e=>{const b=e.target.closest('.rackpot');if(b){e.preventDefault();rackStep(b,-Math.sign(e.deltaY))}},{passive:false});
+document.addEventListener('keydown',e=>{const b=e.target.closest('.rackpot');if(b&&/^Arrow/.test(e.key)){e.preventDefault();rackStep(b,['ArrowUp','ArrowRight'].includes(e.key)?1:-1)}});
+document.addEventListener('change',e=>{const b=e.target.closest('.rackpreset');if(!b||!b.value)return;const {unit:t,track:key}=b.closest('.fxpanel').dataset,fx=tObj(key).fx(),v=b.value.startsWith('m')?rackMine(t)[+b.value.slice(1)]?.v:rackFactory(t,...b.value.split(':').map(Number));if(!v)return;FXP[t].forEach((p,i)=>fx[p[0]]=rackClamp(p,v[i]));applyStrips();fxSaved();fxRefresh(key)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rackeq],[data-racksave],[data-cancelrack]');if(!b)return;if(b.dataset.rackeq)return openTeq(b.dataset.rackeq,b.closest('.mixer').id);const panel=b.closest('.fxpanel'),f=panel.querySelector('form');f.hidden=b.hasAttribute('data-cancelrack');if(!f.hidden){const input=f.querySelector('input');input.focus();input.select()}});
+document.addEventListener('submit',e=>{const f=e.target.closest('.rackform');if(!f)return;e.preventDefault();const {unit:t,track:key}=f.closest('.fxpanel').dataset,name=f.querySelector('input').value.trim();if(!name)return toast('Введите название');const fx=tObj(key).fx(),mine=rackMine(t),v=FXP[t].map(p=>fxv(fx,p[0]));if(mine.some(m=>m.name===name)&&!confirm('Заменить пресет «'+name+'»?'))return;
+ try{localStorage.setItem('za.fx.152.'+t,JSON.stringify([{name,v},...mine.filter(m=>m.name!==name)]))}catch{return toast('Не удалось сохранить пресет')};
+ fxRefresh(key);toast('Пресет сохранён')});
 function fxRefresh(key){ ['setFx','fxRows'].forEach(id=>{ const el=$(id); if(el && el.closest('.mixer') && !el.closest('.mixer').hidden && el.dataset.fxt===key) el.innerHTML=fxPanelHTML(key); }); }
 function fxMount(id,key){ const el=$(id); el.dataset.fxt=key; el.innerHTML=fxPanelHTML(key); }
-function openFx(key){ fxKey=key; fxTab=null; const r=mixTracks().find(x=>x.key===key); $('fxTitle').textContent='FX · '+(r?r.name:''); fxMount('fxRows',key); sheet('tmixSheet',false); sheet('fxSheet',true); }
-$('fxClose').addEventListener('click',()=>{ sheet('fxSheet',false); openTMix(); });
+function openFx(key,direct=false){ rackDirect=direct;fxKey=key;fxTab='c'; const r=mixTracks().find(x=>x.key===key); $('fxTitle').textContent='FX · '+(r?r.name:''); fxMount('fxRows',key); sheet('tmixSheet',false); sheet('fxSheet',true); }
+$('fxClose').addEventListener('click',()=>{ sheet('fxSheet',false); if(!rackDirect)openTMix(); });
 $('fxReset').addEventListener('click',()=>{ const o=tObj(fxKey); if(!o) return; const fx=o.fx(), eq=fx.eq; Object.keys(fx).forEach(k=>delete fx[k]); Object.assign(fx,FX_DEF); if(eq) fx.eq=eq; applyStrips(); fxSaved(); fxRefresh(fxKey); });
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-fxtab],[data-fxreset],[data-fxsync],[data-fxctr]'); if(!b) return;
   const key=b.dataset.fxt||b.dataset.fxsync||b.dataset.fxctr, o=tObj(key); if(!o) return; const fx=o.fx();
@@ -4351,7 +4407,7 @@ $('teqStrips').addEventListener('change',()=>fxSaved());
 $('teqStrips').addEventListener('dblclick',e=>{ const f=e.target.closest('[data-ti]'); if(!f) return; teqGains()[+f.dataset.ti]=0; applyStrips(); fxSaved(); renderTeq(); });
 $('teqPresets').addEventListener('click',e=>{ const b=e.target.closest('[data-p]'); if(!b) return; const g=teqGains(), p=EQ_PRESETS[+b.dataset.p][1]; EQ_F.forEach((f,i)=>g[i]=p[i]||0); applyStrips(); fxSaved(); renderTeq(); });
 $('teqReset').addEventListener('click',()=>{ const g=teqGains(); if(!g) return; g.fill(0); applyStrips(); fxSaved(); renderTeq(); });
-$('teqClose').addEventListener('click',()=>{ sheet('teqSheet',false); if(teqBack==='tmixSheet') openTMix(); });
+$('teqClose').addEventListener('click',()=>{ sheet('teqSheet',false); if(teqBack==='tmixSheet') openTMix();else if(['fxSheet','setSheet'].includes(teqBack)){sheet(teqBack,true);fxRefresh(teqKey)} });
 
 /* ---------- project from an audio file: tempo, chords, drums, bass and a melody draft, worked out on the phone ---------- */
 function fftMake(N){ const lev=Math.log2(N), rev=new Uint32Array(N), cs=new Float32Array(N/2), sn=new Float32Array(N/2);
